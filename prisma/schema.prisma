@@ -1,0 +1,307 @@
+// UrbanNest CRM data model. Owner: david-database.
+// Conventions: money is whole rupees (Int), area is square feet, timestamps are UTC.
+// Design source: agency/contracts/database-contract.md, documented in docs/database.md.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum LeadStage {
+  NEW
+  CONTACTED
+  QUALIFIED
+  SITE_VISIT_SCHEDULED
+  NEGOTIATION
+  CLOSED_WON
+  CLOSED_LOST
+}
+
+enum PropertyType {
+  APARTMENT
+  VILLA
+  INDEPENDENT_HOUSE
+  RESIDENTIAL_PLOT
+  COMMERCIAL
+}
+
+enum PropertyStatus {
+  AVAILABLE
+  RESERVED
+  SOLD
+  INACTIVE
+}
+
+enum PurchaseTimeline {
+  WITHIN_30_DAYS
+  DAYS_31_90
+  DAYS_91_180
+  OVER_180_DAYS
+  UNKNOWN
+}
+
+enum FollowUpType {
+  PHONE_CALL
+  WHATSAPP
+  EMAIL
+  MEETING
+  REMINDER
+}
+
+enum FollowUpStatus {
+  PENDING
+  COMPLETED
+  CANCELLED
+}
+
+enum VisitStatus {
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+}
+
+enum ActivityType {
+  LEAD_CREATED
+  LEAD_UPDATED
+  LEAD_ARCHIVED
+  LEAD_RESTORED
+  STAGE_CHANGED
+  SALESPERSON_ASSIGNED
+  NOTE_ADDED
+  FOLLOW_UP_SCHEDULED
+  FOLLOW_UP_UPDATED
+  FOLLOW_UP_COMPLETED
+  FOLLOW_UP_CANCELLED
+  VISIT_SCHEDULED
+  VISIT_RESCHEDULED
+  VISIT_COMPLETED
+  VISIT_CANCELLED
+  PROPERTY_LINKED
+  PROPERTY_UNLINKED
+  DEAL_CLOSED_WON
+  DEAL_CLOSED_LOST
+}
+
+enum CurrencyStyle {
+  COMPACT
+  FULL
+}
+
+model Salesperson {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  phone     String
+  jobTitle  String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  leads      Lead[]
+  notes      Note[]
+  followUps  FollowUp[]
+  siteVisits SiteVisit[]
+  activities Activity[]
+}
+
+model LeadSource {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  isActive  Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  leads Lead[]
+}
+
+model Lead {
+  id                String           @id @default(cuid())
+  code              String           @unique
+  fullName          String
+  /// As entered by the user.
+  phone             String
+  /// +91XXXXXXXXXX. The final duplicate guard, across archived leads too.
+  phoneNormalized   String           @unique
+  email             String?
+  city              String
+  preferredLocation String?
+  minBudget         Int?
+  maxBudget         Int?
+  propertyType      PropertyType
+  purchaseTimeline  PurchaseTimeline @default(UNKNOWN)
+  sourceId          String
+  stage             LeadStage        @default(NEW)
+  assignedToId      String?
+  requirements      String?
+  closedDealValue   Int?
+  /// UTC instant of 00:00 IST on the closing day.
+  closingDate       DateTime?
+  lostReason        String?
+  lostAt            DateTime?
+  archivedAt        DateTime?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  source     LeadSource     @relation(fields: [sourceId], references: [id], onDelete: Restrict)
+  assignedTo Salesperson?   @relation(fields: [assignedToId], references: [id], onDelete: Restrict)
+  notes      Note[]
+  properties LeadProperty[]
+  followUps  FollowUp[]
+  siteVisits SiteVisit[]
+  activities Activity[]
+
+  @@index([archivedAt, stage])
+  @@index([assignedToId])
+  @@index([sourceId])
+  @@index([createdAt])
+  @@index([closingDate])
+}
+
+model Note {
+  id        String   @id @default(cuid())
+  leadId    String
+  body      String
+  authorId  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  lead   Lead         @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  author Salesperson? @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([leadId, createdAt])
+}
+
+model Property {
+  id          String         @id @default(cuid())
+  code        String         @unique
+  name        String
+  type        PropertyType
+  location    String
+  city        String
+  builder     String
+  price       Int
+  areaSqft    Int
+  bedrooms    Int?
+  bathrooms   Int?
+  status      PropertyStatus @default(AVAILABLE)
+  description String
+  /// JSON array of strings.
+  amenities   Json           @default("[]")
+  /// Local image path under public/, never a remote URL.
+  imageRef    String?
+  archivedAt  DateTime?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  leads      LeadProperty[]
+  siteVisits SiteVisit[]
+
+  @@index([archivedAt, status])
+  @@index([type])
+  @@index([location])
+}
+
+model LeadProperty {
+  id         String   @id @default(cuid())
+  leadId     String
+  propertyId String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  lead     Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Restrict)
+
+  @@unique([leadId, propertyId])
+  @@index([propertyId])
+}
+
+model FollowUp {
+  id           String         @id @default(cuid())
+  leadId       String
+  assignedToId String
+  type         FollowUpType
+  dueAt        DateTime
+  status       FollowUpStatus @default(PENDING)
+  notes        String?
+  completedAt  DateTime?
+  cancelledAt  DateTime?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  lead       Lead        @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  assignedTo Salesperson @relation(fields: [assignedToId], references: [id], onDelete: Restrict)
+
+  @@index([status, dueAt])
+  @@index([leadId])
+  @@index([assignedToId])
+}
+
+model SiteVisit {
+  id             String      @id @default(cuid())
+  leadId         String
+  propertyId     String
+  assignedToId   String
+  startAt        DateTime
+  endAt          DateTime
+  status         VisitStatus @default(SCHEDULED)
+  meetingDetails String?
+  feedback       String?
+  completedAt    DateTime?
+  cancelledAt    DateTime?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  lead       Lead        @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  property   Property    @relation(fields: [propertyId], references: [id], onDelete: Restrict)
+  assignedTo Salesperson @relation(fields: [assignedToId], references: [id], onDelete: Restrict)
+
+  @@index([assignedToId, status, startAt])
+  @@index([leadId])
+  @@index([propertyId])
+}
+
+model Activity {
+  id         String       @id @default(cuid())
+  leadId     String
+  type       ActivityType
+  summary    String
+  metadata   Json?
+  actorId    String?
+  occurredAt DateTime     @default(now())
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  lead  Lead         @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  actor Salesperson? @relation(fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([leadId, occurredAt])
+  @@index([occurredAt])
+}
+
+/// Single row with id "default".
+model AgencySettings {
+  id            String        @id @default("default")
+  agencyName    String
+  email         String
+  phone         String
+  address       String
+  currency      String        @default("INR")
+  timezone      String        @default("Asia/Kolkata")
+  pageSize      Int           @default(20)
+  currencyStyle CurrencyStyle @default(COMPACT)
+  /// Set by the demo seed. Reset bookkeeping only; not part of the API.
+  demoSeededAt  DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+}
+
+/// Sequence for human-readable codes (LD-0001, PR-0001).
+model Counter {
+  name  String @id
+  value Int
+}

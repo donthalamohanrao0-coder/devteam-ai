@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Villa placeholder">
+  <rect width="640" height="360" fill="#EEF2F8"/>
+  <rect y="290" width="640" height="70" fill="#E0E6EF"/>
+  <rect x="170" y="180" width="200" height="110" fill="#FFFFFF" stroke="#0F172A" stroke-width="4"/>
+  <rect x="370" y="145" width="100" height="145" fill="#0F172A"/>
+  <path d="M160 180h220" stroke="#2563EB" stroke-width="12"/>
+  <rect x="192" y="205" width="38" height="42" rx="2" fill="#5B7BB8"/>
+  <rect x="250" y="205" width="38" height="42" rx="2" fill="#5B7BB8"/>
+  <rect x="308" y="205" width="38" height="42" rx="2" fill="#5B7BB8"/>
+  <rect x="390" y="170" width="24" height="34" rx="2" fill="#FFFFFF"/>
+  <rect x="428" y="170" width="24" height="34" rx="2" fill="#FFFFFF"/>
+  <rect x="405" y="235" width="30" height="55" fill="#5B7BB8"/>
+  <circle cx="132" cy="245" r="30" fill="#8FB3A1"/><path d="M132 260v30" stroke="#0F172A" stroke-width="5"/>
+
+</svg>

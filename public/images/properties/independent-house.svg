@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Independent house placeholder">
+  <rect width="640" height="360" fill="#EEF2F8"/>
+  <rect y="290" width="640" height="70" fill="#E0E6EF"/>
+  <rect x="220" y="180" width="200" height="110" fill="#FFFFFF" stroke="#0F172A" stroke-width="4"/>
+  <path d="M200 185 320 100l120 85Z" fill="#0F172A"/>
+  <rect x="303" y="228" width="34" height="62" fill="#2563EB"/>
+  <rect x="244" y="212" width="34" height="34" rx="2" fill="#5B7BB8"/>
+  <rect x="362" y="212" width="34" height="34" rx="2" fill="#5B7BB8"/>
+
+</svg>

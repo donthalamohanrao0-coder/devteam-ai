@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Residential plot placeholder">
+  <rect width="640" height="360" fill="#EEF2F8"/>
+  <rect y="290" width="640" height="70" fill="#E0E6EF"/>
+  <path d="M150 290 230 190h180l80 100Z" fill="#C9DACF" stroke="#0F172A" stroke-width="4" stroke-dasharray="14 10"/>
+  <path d="M150 290v-28" stroke="#0F172A" stroke-width="6"/><circle cx="150" cy="260" r="6" fill="#2563EB"/>
+  <path d="M230 190v-28" stroke="#0F172A" stroke-width="6"/><circle cx="230" cy="160" r="6" fill="#2563EB"/>
+  <path d="M410 190v-28" stroke="#0F172A" stroke-width="6"/><circle cx="410" cy="160" r="6" fill="#2563EB"/>
+  <path d="M490 290v-28" stroke="#0F172A" stroke-width="6"/><circle cx="490" cy="260" r="6" fill="#2563EB"/>
+
+</svg>
